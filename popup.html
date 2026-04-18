@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Price Analyzer</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#0f1117;--surface:#1a1d27;--border:#2a2d3a;
+      --accent:#6c63ff;--accent-glow:rgba(108,99,255,.18);
+      --text:#e8eaf0;--muted:#6b7280;
+      --good:#22c55e;--good-bg:rgba(34,197,94,.12);
+      --bad:#f87171;--bad-bg:rgba(248,113,113,.12);
+      --neutral:#facc15;--neutral-bg:rgba(250,204,21,.12);
+      --info:#60a5fa;--info-bg:rgba(96,165,250,.1);
+      --radius:10px;--font:'DM Sans','Segoe UI',sans-serif;--mono:'JetBrains Mono','Fira Code',monospace;
+    }
+    body{width:390px;background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px}
+
+    /* Header */
+    .header{padding:14px 16px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+    .header__icon{width:28px;height:28px;background:var(--accent-glow);border:1px solid var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px}
+    .header__title{font-size:14px;font-weight:600}
+    .header__sub{font-size:11px;color:var(--muted);margin-top:1px}
+
+    .body{padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+
+    /* Button */
+    .btn{width:100%;padding:10px;background:var(--accent);color:#fff;font-size:13px;font-weight:600;border:none;border-radius:var(--radius);cursor:pointer;transition:opacity .15s}
+    .btn:hover:not(:disabled){opacity:.85}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+
+    /* Meta */
+    #productMeta{font-size:11px;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:7px 10px;font-family:var(--mono);word-break:break-word}
+
+    /* Status */
+    .status{font-size:12px;border-radius:7px;padding:7px 10px}
+    .status--info{color:var(--info);background:var(--info-bg)}
+    .status--error{color:var(--bad);background:var(--bad-bg)}
+
+    /* Verdict */
+    .verdict{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;display:flex;justify-content:space-between;align-items:center}
+    .verdict__col{display:flex;flex-direction:column;gap:2px}
+    .verdict__lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+    .verdict__val{font-size:14px;font-weight:700;font-family:var(--mono)}
+    .badge{border-radius:6px;padding:3px 10px;font-size:12px;font-weight:600}
+    .badge--good{color:var(--good);background:var(--good-bg)}
+    .badge--bad{color:var(--bad);background:var(--bad-bg)}
+    .badge--neutral{color:var(--neutral);background:var(--neutral-bg)}
+
+    /* Saving banner */
+    .saving{background:var(--good-bg);border:1px solid rgba(34,197,94,.25);border-radius:8px;padding:7px 12px;font-size:12px;color:var(--good);font-weight:500;text-align:center}
+
+    /* Tabs */
+    .tabs{display:flex;border-bottom:1px solid var(--border);gap:0}
+    .tab{flex:1;padding:8px 0;font-size:12px;font-weight:500;text-align:center;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:all .15s}
+    .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+    .tab-panel{display:none}
+    .tab-panel.active{display:block}
+
+    /* Card */
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+    .card__title{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--border)}
+
+    /* Site rows */
+    .site-row{display:flex;align-items:center;padding:9px 12px;border-bottom:1px solid var(--border);gap:8px;text-decoration:none;color:inherit;transition:background .12s}
+    .site-row:last-child{border-bottom:none}
+    .site-row:hover{background:rgba(255,255,255,.04)}
+    .site-row__rank{width:18px;height:18px;border-radius:50%;background:var(--border);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0}
+    .site-row__rank--1{background:rgba(250,204,21,.2);color:var(--neutral)}
+    .site-row__name{flex:1;font-size:12.5px;font-weight:500}
+    .site-row__price{font-family:var(--mono);font-size:13px;font-weight:600}
+    .site-row__price--best{color:var(--good)}
+    .site-row__price--na{color:var(--muted);font-size:11px}
+    .site-row__arrow{color:var(--muted);font-size:11px}
+
+    /* Insight rows */
+    .insight-row{display:flex;align-items:center;padding:9px 12px;border-bottom:1px solid var(--border);gap:8px}
+    .insight-row:last-child{border-bottom:none}
+    .insight-row__icon{font-size:14px;flex-shrink:0;width:20px;text-align:center}
+    .insight-row__info{flex:1}
+    .insight-row__label{font-size:12px;font-weight:500;color:var(--text)}
+    .insight-row__tip{font-size:11px;color:var(--muted);margin-top:1px}
+    .insight-row__right{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+    .insight-row__price{font-family:var(--mono);font-size:13px;font-weight:600}
+    .insight-row__diff{font-size:11px;border-radius:4px;padding:1px 6px;font-weight:500}
+    .diff--save{color:var(--good);background:var(--good-bg)}
+    .diff--same{color:var(--muted);background:var(--border)}
+    .diff--more{color:var(--bad);background:var(--bad-bg)}
+
+    .section-label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 12px 4px}
+
+    .footer{padding:7px 16px 10px;font-size:10.5px;color:var(--muted);text-align:center;border-top:1px solid var(--border)}
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header__icon">🔍</div>
+  <div>
+    <div class="header__title">Price Analyzer</div>
+    <div class="header__sub">Amazon · Flipkart · Meesho · Device · Location</div>
+  </div>
+</div>
+
+<div class="body">
+  <button class="btn" id="analyzeBtn">Compare Prices</button>
+  <div id="productMeta" hidden></div>
+  <div class="status" id="status" hidden></div>
+
+  <!-- Verdict bar -->
+  <div class="verdict" id="verdict" hidden>
+    <div class="verdict__col">
+      <div class="verdict__lbl">Your price</div>
+      <div class="verdict__val" id="v-user">—</div>
+    </div>
+    <div class="verdict__col" style="align-items:center">
+      <div class="verdict__lbl">Best found</div>
+      <div class="verdict__val" id="v-best">—</div>
+    </div>
+    <div id="v-badge" class="badge">—</div>
+  </div>
+
+  <!-- Saving banner -->
+  <div class="saving" id="saving" hidden></div>
+
+  <!-- Tabs -->
+  <div id="results-area" hidden>
+    <div class="tabs">
+      <div class="tab active" data-tab="compare">🛒 Compare Sites</div>
+      <div class="tab" data-tab="device">📱 Device</div>
+      <div class="tab" data-tab="location">📍 Location</div>
+    </div>
+
+    <!-- Compare tab -->
+    <div class="tab-panel active" id="tab-compare">
+      <div class="card" style="border-top:none;border-radius:0 0 var(--radius) var(--radius)">
+        <div id="site-list"></div>
+        <div style="font-size:11.5px;color:var(--muted);padding:8px 12px;border-top:1px solid var(--border)" id="reason"></div>
+      </div>
+    </div>
+
+    <!-- Device tab -->
+    <div class="tab-panel" id="tab-device">
+      <div class="card" style="border-top:none;border-radius:0 0 var(--radius) var(--radius)">
+        <div class="section-label">How device type affects your price</div>
+        <div id="device-list"></div>
+      </div>
+    </div>
+
+    <!-- Location tab -->
+    <div class="tab-panel" id="tab-location">
+      <div class="card" style="border-top:none;border-radius:0 0 var(--radius) var(--radius)">
+        <div class="section-label">Price by delivery location</div>
+        <div id="location-list"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">localhost:8000 · live scrape</div>
+<script src="popup.js"></script>
+</body>
+</html>
