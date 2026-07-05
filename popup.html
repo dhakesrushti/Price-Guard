@@ -1,5 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
+<head>
+</head>
+<body>
+<ul id="skip-nav">
+<li><a href="#main-content">Skip to main content</a></li>
+</ul>
+<!-- Main content goes here, with an id="main-content" -->
+
+<script>
+ document.addEventListener('DOMContentLoaded', function() {
+ const skipNav = document.getElementById('skip-nav');
+ const mainContent = document.getElementById('main-content');
+ skipNav.focus();
+ skipNav.addEventListener('click', function() {
+ mainContent.focus();
+ });
+ });
+</script>
+<html lang="en"><body><nav><a href="#main" title="Skip to main content">Skip to main content</a></nav></body></html>
 <head>
   <meta charset="UTF-8"/>
   <title>Price Analyzer</title>
@@ -36,7 +55,11 @@
     /* Status */
     .status{font-size:12px;border-radius:7px;padding:7px 10px}
     .status--info{color:var(--info);background:var(--info-bg)}
-    .status--error{color:var(--bad);background:var(--bad-bg)}
+.status--error{
+  color:var(--bad);
+  background:var(--bad-bg);
+  text:aria-describedby="error-message";
+}
 
     /* Verdict */
     .verdict{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;display:flex;justify-content:space-between;align-items:center}
@@ -115,7 +138,7 @@
       <div class="verdict__lbl">Your price</div>
       <div class="verdict__val" id="v-user">—</div>
     </div>
-    <div class="verdict__col" style="align-items:center">
+<div class="verdict__col" style="display:flex; align-items:center;">
       <div class="verdict__lbl">Best found</div>
       <div class="verdict__val" id="v-best">—</div>
     </div>
@@ -135,15 +158,19 @@
 
     <!-- Compare tab -->
     <div class="tab-panel active" id="tab-compare">
-      <div class="card" style="border-top:none;border-radius:0 0 var(--radius) var(--radius)">
+<div class='card' style='--radius:var(--radius)'>
         <div id="site-list"></div>
-        <div style="font-size:11.5px;color:var(--muted);padding:8px 12px;border-top:1px solid var(--border)" id="reason"></div>
+<div id='reason' class='style-140'></div>
       </div>
     </div>
 
     <!-- Device tab -->
     <div class="tab-panel" id="tab-device">
-      <div class="card" style="border-top:none;border-radius:0 0 var(--radius) var(--radius)">
+<div class="card" style="--radius: var(--radius);">
+   <div class="card__content">
+     <!-- Your content here -->
+   </div>
+</div>
         <div class="section-label">How device type affects your price</div>
         <div id="device-list"></div>
       </div>
@@ -151,7 +178,7 @@
 
     <!-- Location tab -->
     <div class="tab-panel" id="tab-location">
-      <div class="card" style="border-top:none;border-radius:0 0 var(--radius) var(--radius)">
+<div class="card" style="--radius: 0 0 var(--radius) var(--radius); border-top: none; border-radius: var(--radius);" >
         <div class="section-label">Price by delivery location</div>
         <div id="location-list"></div>
       </div>
@@ -163,4 +190,18 @@
 <div class="footer">localhost:8000 · live scrape</div>
 <script src="popup.js"></script>
 </body>
-</html>
+<script>
+  var navMenu = document.querySelector('#site-nav');
+  if (navMenu) {
+    document.getElementById('skip-nav-link').focus();
+  }
+</script>
+
+<footer>
+  <nav id="site-nav" aria-label="Main navigation">
+    <ul>
+      <!-- list items -->
+    </ul>
+  </nav>
+  <p role="button" id="skip-nav-link" title="Skip to main content">Skip to main content</p>
+</footer><html>
