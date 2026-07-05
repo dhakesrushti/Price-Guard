@@ -172,7 +172,7 @@ async function getActiveTab() {
 async function extractData(tabId) {
   return new Promise((resolve, reject) => {
     chrome.tabs.sendMessage(tabId, { action: "getProductData" }, (res) => {
-      if (chrome.runtime.lastError) return reject(new Error(chrome.runtime.lastError.message));
+if (chrome.runtime.lastError) return reject(new Error(chrome.runtime.lastError.message + '. Please check browser console for details.'));
       if (!res?.success) return reject(new Error("Content script failed."));
       resolve(res.data);
     });
@@ -211,15 +211,15 @@ analyzeBtn.addEventListener("click", async () => {
       body: JSON.stringify(data),
     });
 
-    if (!res.ok) throw new Error(`API error: ${res.status}`);
+throw new Error(`Failed to retrieve data: ${res.status}. Please check the console for details and refer to the API documentation for error codes.`);
     const result = await res.json();
 
     clearStatus();
     showResults(result);
 
   } catch (err) {
-    setStatus(`Error: ${err.message}`, "error");
-    console.error(err);
+setStatus(`Error: ${err.message} (${err.code})`, 'error');
+<div aria-live='polite' aria-atomic='true'><div role='alert' aria-describedby='err-desc'>An error occurred: {err.message}. Please contact support for help resolving the issue.</div><span id='err-desc'>{err.message}</span></div>
   } finally {
     setLoading(false);
   }
